@@ -12,7 +12,7 @@ crop = pd.read_csv('Data/crop_recommendation.csv')
 X = crop.iloc[:,:-1].values
 Y = crop.iloc[:,-1].values
 
-X_train, X_test, y_train, y_test = train_test_split(X, Y, test_size = 0.15)
+X_train, X_test, y_train, y_test = train_test_split(X, Y, test_size=0.15, stratify=Y, random_state=42)
 
 models = []
 models.append(('SVC', SVC(gamma ='auto', probability = True)))
@@ -33,11 +33,13 @@ vot_soft = VotingClassifier(estimators=models, voting='soft')
 vot_soft.fit(X_train, y_train)
 y_pred = vot_soft.predict(X_test)
 
-scores = model_selection.cross_val_score(vot_soft, X_test, y_test,cv=5,scoring='accuracy')
-print("Accuracy: ",scores.mean())
+scores = model_selection.cross_val_score(
+    vot_soft, X_train, y_train, cv=5, scoring='accuracy'
+)
+print(f"Training cross-validation accuracy: {scores.mean():.2%}")
 
 score = accuracy_score(y_test, y_pred)
-print("Voting Score % d" % score)
+print(f"Held-out accuracy: {score:.2%}")
 
 import pickle
 pkl_filename = 'Crop_Recommendation.pkl'
