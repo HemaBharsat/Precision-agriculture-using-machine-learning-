@@ -1,37 +1,43 @@
-# Precision-agriculture-using-machine-learning-
+# Crop classification • What do weather and pH add?
 
-## Problem Statement
+Can nitrogen, phosphorus and potassium alone distinguish 22 crops? I compared two Gaussian naïve Bayes models on the same 2,200 rows. Adding temperature, humidity, pH and rainfall reduced errors from **807 to 11**.
 
-Indian agriculture encounters multifaceted challenges, including diverse climatic conditions, varying soil compositions, and the need for crop diversification. Farmers often face difficulties in selecting appropriate crops for their regions, leading to suboptimal yields and resource mismanagement. Bridging this gap between available data and informed decision-making remains a critical need.
+## Reproduce the experiment
 
-## Significance
+Run from the repository root with Python 3.10 or later. The benchmark uses the standard library and reads the checked-in CSV directly.
 
-The "Precision Farming Analysis" project aims to address the critical issues surrounding modern agricultural practices, specifically focusing on precision farming in India. Precision farming involves leveraging technology and data to optimize agricultural processes, enhance productivity, and minimize environmental impact. With the challenges faced by the agriculture sector in India, adopting precision farming practices becomes crucial for sustainable and efficient food production.
+```sh
+python benchmark.py
+python -m unittest -v test_benchmark
+```
 
-## Objectives of the Project
+| Model | Correct out of 2,200 | Accuracy | Macro F1 |
+|---|---:|---:|---:|
+| Most common training label | 100 | 4.55% | 0.0040 |
+| Gaussian NB with N, P and K | 1,393 | 63.32% | 0.6293 |
+| Gaussian NB with all seven features | 2,189 | 99.50% | 0.9950 |
 
-The primary objectives of the Precision Farming Analysis project are as follows:
+[Benchmark code](benchmark.py) · [Regression tests](test_benchmark.py) · [Dataset](Data/crop_recommendation.csv) · [Original dataset listing](https://www.kaggle.com/datasets/siddharthss/crop-recommendation-dataset)
 
-1. Evaluate Current Practices: To assess and analyze the existing agricultural practices in India and identify areas where precision farming can be implemented.
-2. Understand Environmental Impact: To investigate the environmental impact of traditional farming methods and compare it with the potential benefits of precision farming.
-3. Develop Precision Farming Strategies: To formulate practical and region-specific strategies for the adoption of precision farming technologies, including data-driven decision-making, IoT applications, and drone technology.
-4. Raise Awareness: To raise awareness among farmers, policymakers, and the public about the advantages of precision farming, including increased yields, resource efficiency, and sustainability.
+## Where the classifier fails
 
-## Dataset Link-
+| Actual crop | Predicted crop | Rows |
+|---|---|---:|
+| Rice | Jute | 8 |
+| Jute | Rice | 2 |
+| Maize | Cotton | 1 |
 
-1. https://www.kaggle.com/datasets/siddharthss/crop-recommendation-dataset?resource=download
-2. https://weatherandclimate.com/
+Rice and jute account for 10 of the 11 mistakes. I would collect more examples from fields where both crops grow before recommending either crop to a farmer.
 
-## Code exploration of the ML model
+## How to interpret the results
 
-![data_exploration](image.png)
+- Five stratified folds use seed 42. Each row is evaluated once. Priors, means and variances are estimated on the remaining four folds. Exact duplicate feature vectors are rejected.
+- Each crop has 100 examples. Ties for the most common class are broken alphabetically. Macro F1 gives each crop equal weight.
+- The feature comparison measures the four added inputs together. It cannot isolate the effect of rainfall alone.
+- The CSV lacks farm identifiers and collection dates. Random splits can overstate generalization across locations and seasons. These scores measure label prediction on this dataset. They provide no evidence about yields or profit.
 
-![97% Model Accuracy](image-1.png)
+## Original project
 
-![predictions](image-2.png)
+The earlier [voting ensemble](crop_model.py) and [batch prediction script](finalcode.py) are separate experiments. The table above comes entirely from the new benchmark. The benchmark does not load the serialized model.
 
-![output](image-3.png)
-
-## Conclusion
-
-The project bridges the gap between data availability and informed decision-making in Indian agriculture, potentially revolutionizing farming practices for increased productivity and sustainability.
+[Original exploration](image.png) · [Original model output](image-1.png) · [Batch predictions](image-2.png) · [Output example](image-3.png)
